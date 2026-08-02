@@ -1,0 +1,27 @@
+---
+jenkins_service_name: jenkins
+jenkins_home: /var/lib/jenkins
+jenkins_http_port: 8080
+jenkins_service_enabled: true
+jenkins_service_state: started
+jenkins_healthcheck_url: "http://127.0.0.1:{{ jenkins_http_port }}/login"
+jenkins_admin_token: "{{ vault_jenkins_admin_token | default('') }}"
+
+jenkins_expected_paths:
+  - "{{ jenkins_home }}"
+  - "{{ jenkins_home }}/config.xml"
+  - "{{ jenkins_home }}/secrets"
+  - "{{ jenkins_home }}/jobs"
+  - "{{ jenkins_home }}/users"
+  - /lib/systemd/system/jenkins.service
+
+jenkins_backup_candidate_paths:
+  - "{{ jenkins_home }}/config.xml"
+  - "{{ jenkins_home }}/secrets"
+  - "{{ jenkins_home }}/jobs"
+  - "{{ jenkins_home }}/users"
+
+jenkins_backup_script_candidates:
+  - /usr/local/bin/backup-jenkins.sh
+  - /opt/backup/scripts/backup-jenkins.sh
+  - /var/lib/jenkins/backup-jenkins.sh

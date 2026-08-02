@@ -1,0 +1,30 @@
+image:
+  repository: ghcr.io/dani-garcia/vaultwarden
+  tag: 1.33.2-alpine
+  pullPolicy: IfNotPresent
+
+env:
+  TZ: Europe/Paris
+  SIGNUPS_ALLOWED: "false"
+  INVITATIONS_ALLOWED: "true"
+  DOMAIN: "https://vaultwarden.soria-academie.fr"
+  ADMIN_TOKEN: "CHANGE_ME_LONG_RANDOM_ADMIN_TOKEN"
+  WEBSOCKET_ENABLED: "true"
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: true
+  className: traefik
+  host: vaultwarden.soria-academie.fr
+  annotations: {}
+  tls: []
+
+persistence:
+  enabled: true
+  mountPath: /data
+  storageClass: local-path
+  accessMode: ReadWriteOnce
+  size: 5Gi

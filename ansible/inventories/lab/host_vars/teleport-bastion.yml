@@ -1,0 +1,7 @@
+---
+ssh_admin_users:
+  - name: bastion-admin
+    public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFxCTxfIlqfwC/OktMlJdC5OC1yhdw6++9KmByxjC71F ansible@mgmt-automation"
+
+baseline_sudo_users:
+  - bastion-admin

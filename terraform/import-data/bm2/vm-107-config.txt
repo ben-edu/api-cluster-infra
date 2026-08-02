@@ -1,0 +1,17 @@
+agent: 1
+boot: order=virtio0;ide2;net0
+cores: 2
+cpu: host
+description: Clean Debian
+ide2: local:iso/Debian12_netinst.iso,media=cdrom,size=632M
+memory: 4096
+meta: creation-qemu=10.0.2,ctime=1760439311
+name: k3s-worker-01
+net0: virtio=BC:24:11:BF:84:02,bridge=vmbr1,firewall=1
+numa: 0
+ostype: l26
+scsihw: virtio-scsi-single
+smbios1: uuid=ebd8a188-4d7e-42dc-9a91-6a211d6db9e9
+sockets: 1
+virtio0: local:107/vm-107-disk-0.raw,cache=writeback,iothread=1,size=40G
+vmgenid: d9d13366-5d1c-4ecf-8654-7756ab541159

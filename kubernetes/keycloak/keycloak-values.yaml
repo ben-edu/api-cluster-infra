@@ -1,0 +1,71 @@
+global:
+  security:
+    allowInsecureImages: true
+
+production: true
+
+auth:
+  adminUser: admin
+  existingSecret: keycloak-admin-secret
+  passwordSecretKey: admin-password
+
+proxyHeaders: xforwarded
+httpEnabled: true
+hostname: https://keycloak.soria-academie.fr
+hostnameStrict: true
+
+extraEnvVars:
+  - name: KC_HOSTNAME
+    value: "https://keycloak.soria-academie.fr"
+  - name: KC_PROXY_HEADERS
+    value: "xforwarded"
+
+replicaCount: 1
+
+image:
+  registry: docker.io
+  repository: bitnamilegacy/keycloak
+  pullPolicy: IfNotPresent
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 512Mi
+  limits:
+    cpu: 1000m
+    memory: 1Gi
+
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  hostname: keycloak.soria-academie.fr
+  path: /
+  pathType: Prefix
+  servicePort: http
+  tls: false
+  annotations: {}
+
+postgresql:
+  enabled: true
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/postgresql
+    pullPolicy: IfNotPresent
+  auth:
+    username: keycloak
+    database: keycloak
+    existingSecret: keycloak-postgresql-secret
+    secretKeys:
+      userPasswordKey: password
+      adminPasswordKey: postgres-password
+  primary:
+    persistence:
+      enabled: true
+      storageClass: local-path
+      size: 8Gi
+
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+    namespace: monitoring

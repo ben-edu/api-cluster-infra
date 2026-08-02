@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fastapi-config
+data:
+  ENVIRONMENT: staging
+  FRONTEND_HOST: https://dev-fastapi.soria-academie.fr
+  BACKEND_CORS_ORIGINS: '["https://dev-fastapi.soria-academie.fr","https://api-dev-fastapi.soria-academie.fr"]'
+  STACK_NAME: fastapi-platform-dev

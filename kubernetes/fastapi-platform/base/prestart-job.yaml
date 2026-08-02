@@ -1,0 +1,78 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: fastapi-prestart
+  namespace: fastapi-platform
+spec:
+  backoffLimit: 1
+  template:
+    spec:
+      imagePullSecrets:
+        - name: harbor-regcred
+      restartPolicy: Never
+      containers:
+        - name: prestart
+          image: harbor.proxbenovh.cloud/devops-project-harbor/fastapi-backend:65b5fa0
+          imagePullPolicy: IfNotPresent
+          command: ["bash", "scripts/prestart.sh"]
+          env:
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: ENVIRONMENT
+            - name: PROJECT_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: PROJECT_NAME
+            - name: FRONTEND_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: FRONTEND_HOST
+            - name: BACKEND_CORS_ORIGINS
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: BACKEND_CORS_ORIGINS
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fastapi-secrets
+                  key: SECRET_KEY
+            - name: FIRST_SUPERUSER
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: FIRST_SUPERUSER
+            - name: FIRST_SUPERUSER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fastapi-secrets
+                  key: FIRST_SUPERUSER_PASSWORD
+            - name: POSTGRES_SERVER
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: POSTGRES_SERVER
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: POSTGRES_PORT
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fastapi-secrets
+                  key: POSTGRES_PASSWORD

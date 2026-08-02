@@ -1,0 +1,4 @@
+pm_api_url          = "https://PROXMOX_BM2_IP:8006/api2/json"
+pm_api_token_id     = "terraform@pve!Terra-token01"
+pm_api_token_secret = "REPLACE_WITH_REAL_TOKEN_SECRET"
+pm_tls_insecure     = true

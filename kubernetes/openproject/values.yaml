@@ -1,0 +1,146 @@
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  host: openproject.soria-academie.fr
+  tls:
+    enabled: true
+  # If you have cert-manager, uncomment these:
+  # annotations:
+  #   cert-manager.io/cluster-issuer: letsencrypt-prod
+
+postgresql:
+  enabled: true
+  auth:
+    username: openproject
+    password: openprojectpass
+    database: openproject
+  primary:
+    persistence:
+      enabled: true
+      size: 8Gi
+
+persistence:
+  enabled: true
+  size: 10Gi
+  storageClassName: local-path
+  accessModes:
+    - ReadWriteOnce
+
+openproject:
+  useTmpVolumes: true
+  podSecurityContext:
+    fsGroup: 1000
+    runAsUser: 1000
+    runAsNonRoot: true
+  containerSecurityContext:
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: false
+    runAsNonRoot: true
+    runAsUser: 1000
+    capabilities:
+      drop:
+        - ALL
+  extraEnvVars:
+    - name: OPENPROJECT_HTTPS
+      value: "true"
+    - name: OPENPROJECT_HOST__NAME
+      value: "openproject.soria-academie.fr"
+    - name: OPENPROJECT_PROTOCOL
+      value: "https"
+
+web:
+  replicaCount: 1
+  extraVolumes:
+    - name: home
+      emptyDir: {}
+  extraVolumeMounts:
+    - name: home
+      mountPath: /home
+  extraInitContainers:
+    - name: fix-permissions
+      image: busybox
+      command:
+        - sh
+        - -c
+        - |
+          mkdir -p /home/app
+          chown -R 1000:1000 /home/app
+          chmod 755 /home/app
+          chmod 1777 /tmp
+          chown -R 1000:1000 /app/tmp
+      volumeMounts:
+        - name: home
+          mountPath: /home
+        - name: tmp
+          mountPath: /tmp
+        - name: app-tmp
+          mountPath: /app/tmp
+      securityContext:
+        runAsUser: 0
+  extraEnvVars:
+    - name: HOME
+      value: /home/app
+
+hocuspocus:
+  enabled: true
+  replicaCount: 1
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: node-role.kubernetes.io/control-plane
+                operator: DoesNotExist
+  extraVolumeMounts:
+    - name: tmp
+      mountPath: /tmp
+  extraVolumes:
+    - name: tmp
+      emptyDir:
+        medium: Memory
+        sizeLimit: 512Mi
+  podSecurityContext:
+    fsGroup: 1000
+    runAsUser: 1000
+  containerSecurityContext:
+    runAsUser: 1000
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+    readOnlyRootFilesystem: false
+
+memcached:
+  enabled: true
+  architecture: "standalone"
+  service:
+    sessionAffinity: None
+  containerSecurityContext:
+    enabled: true
+    runAsUser: 1000
+    runAsNonRoot: true
+    allowPrivilegeEscalation: false
+
+seeder:
+  enabled: true
+
+resources:
+  requests:
+    memory: "2Gi"
+    cpu: "500m"
+  limits:
+    memory: "3Gi"
+    cpu: "2"
+
+workers:
+  default:
+    queues: ""
+    maxThreads:
+    replicaCount: 1
+    strategy:
+      type: "Recreate"
+    resources:
+      requests:
+        memory: "768Mi"
+        cpu: "250m"
+      limits:
+        memory: "1536Mi"
+        cpu: "1"

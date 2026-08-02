@@ -1,0 +1,22 @@
+---
+- name: Update apt cache
+  apt:
+    update_cache: yes
+  become: yes
+
+- name: Upgrade system packages
+  apt:
+    upgrade: dist
+  become: yes
+
+- name: Install base packages
+  apt:
+    name:
+      - curl
+      - vim
+      - git
+      - htop
+      - unzip
+      - ca-certificates
+    state: present
+  become: yes

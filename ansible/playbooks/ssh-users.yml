@@ -1,0 +1,7 @@
+---
+- name: Manage admin SSH users on managed hosts
+  hosts: linux_managed:bastion_managed
+  become: true
+
+  roles:
+    - ssh_users

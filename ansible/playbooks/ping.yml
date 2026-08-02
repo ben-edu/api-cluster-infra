@@ -1,0 +1,8 @@
+---
+- name: Test connectivity
+  hosts: k3s_control_plane:k3s_workers:bastion
+  gather_facts: false
+
+  tasks:
+    - name: Ping
+      ansible.builtin.ping:

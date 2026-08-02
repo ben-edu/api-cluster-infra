@@ -1,0 +1,45 @@
+---
+#
+# vault.example.yml — Ansible Vault placeholder
+#
+# Copy this file to vault.yml, edit with real secrets,
+# then encrypt with ansible-vault:
+#
+#   cp vault.example.yml vault.yml
+#   # edit vault.yml with real values
+#   ansible-vault encrypt vault.yml
+#
+# Usage in playbooks/roles:
+#   "{{ vault_proxmox_api_tokens.bm1.token_id }}"
+#   "{{ vault_proxmox_api_tokens.bm1.token_secret }}"
+#   "{{ vault_proxmox_api_tokens.bm2.token_id }}"
+#   "{{ vault_proxmox_api_tokens.bm2.token_secret }}"
+#   "{{ vault_jenkins_admin_token }}"
+#   "{{ vault_harbor_admin_password }}"
+#
+# Role defaults consume these via operational variables:
+#   jenkins_admin_token    → jenkins_service/defaults/main.yml
+#   harbor_admin_password  → harbor_service/defaults/main.yml
+#
+
+# ──────────────────────────────────────────────
+# Proxmox API authentication — two bare-metal platforms (BM1, BM2)
+# ──────────────────────────────────────────────
+vault_proxmox_api_tokens:
+  bm1:
+    token_id: "CHANGE_ME_BM1_TOKEN_ID"
+    token_secret: "CHANGE_ME_BM1_TOKEN_SECRET"
+
+  bm2:
+    token_id: "CHANGE_ME_BM2_TOKEN_ID"
+    token_secret: "CHANGE_ME_BM2_TOKEN_SECRET"
+
+# ──────────────────────────────────────────────
+# Jenkins admin token
+# ──────────────────────────────────────────────
+vault_jenkins_admin_token: "CHANGE_ME_JENKINS_ADMIN_TOKEN"
+
+# ──────────────────────────────────────────────
+# Harbor registry admin password
+# ──────────────────────────────────────────────
+vault_harbor_admin_password: "CHANGE_ME_HARBOR_ADMIN_PASSWORD"

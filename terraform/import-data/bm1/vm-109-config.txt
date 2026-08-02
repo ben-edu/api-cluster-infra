@@ -1,0 +1,16 @@
+boot: order=virtio0;ide2;net0
+cores: 2
+cpu: host
+description: Server name%3A devops-node%0AFor%3A Harbor, Git, Scripts, Managing DevOps%0Apersonal AI
+ide2: local:iso/Debian_12.9.0.iso,media=cdrom,size=3887968K
+memory: 4096
+meta: creation-qemu=9.0.2,ctime=1753439618
+name: Debian12
+net0: virtio=BC:24:11:6D:82:E3,bridge=vmbr1,firewall=1
+numa: 0
+ostype: l26
+scsihw: virtio-scsi-single
+smbios1: uuid=f2f5d151-50bd-4312-986a-75fe6abcf94f
+sockets: 1
+virtio0: local:109/vm-109-disk-0.raw,cache=writeback,iothread=1,size=70G
+vmgenid: 174a5dc3-6391-4951-81f6-811f784e19f7

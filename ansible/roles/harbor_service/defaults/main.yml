@@ -1,0 +1,37 @@
+---
+harbor_docker_service_name: docker
+harbor_admin_password: "{{ vault_harbor_admin_password | default('') }}"
+
+harbor_project_root_candidates:
+  - /opt/harbor
+  - /usr/local/harbor
+  - /data/harbor
+
+harbor_config_candidates:
+  - /opt/harbor/harbor.yml
+  - /usr/local/harbor/harbor.yml
+
+harbor_compose_candidates:
+  - /opt/harbor/docker-compose.yml
+  - /usr/local/harbor/docker-compose.yml
+
+harbor_data_candidates:
+  - /data
+  - /data/registry
+  - /data/database
+
+harbor_backup_script_candidates:
+  - /usr/local/bin/backup-harbor.sh
+  - /opt/backup/scripts/backup-harbor.sh
+  - /opt/harbor/backup-harbor.sh
+
+harbor_expected_container_names:
+  - nginx
+  - harbor-core
+  - harbor-db
+  - harbor-jobservice
+  - harbor-portal
+  - registry
+  - registryctl
+  - redis
+  - trivy-adapter

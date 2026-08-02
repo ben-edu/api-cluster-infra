@@ -1,0 +1,17 @@
+agent: 1
+boot: order=virtio0;ide2;net0
+cores: 1
+cpu: host
+description: Debian clean.
+ide2: local:iso/Debian12_netinst.iso,media=cdrom,size=632M
+memory: 1024
+meta: creation-qemu=10.0.2,ctime=1760439311
+name: dns-01
+net0: virtio=BC:24:11:7D:5D:99,bridge=vmbr1,firewall=1
+numa: 0
+ostype: l26
+scsihw: virtio-scsi-single
+smbios1: uuid=3f38e3f9-8bcf-4753-96be-961cd58af891
+sockets: 1
+virtio0: local:105/vm-105-disk-0.raw,cache=writeback,iothread=1,size=30G
+vmgenid: 5cd58a73-d1ce-4260-96bc-b3b0d59b4daf

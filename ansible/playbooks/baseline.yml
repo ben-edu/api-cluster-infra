@@ -1,0 +1,7 @@
+---
+- name: Apply baseline system configuration on Linux hosts
+  hosts: linux_managed:bastion_managed
+  become: true
+
+  roles:
+    - baseline

@@ -1,0 +1,7 @@
+---
+- name: Apply SSH hardening on managed Linux hosts
+  hosts: linux_managed
+  become: true
+
+  roles:
+    - ssh_hardening

@@ -1,0 +1,61 @@
+---
+- name: Ensure timezone is configured
+  community.general.timezone:
+    name: "{{ baseline_timezone }}"
+  become: true
+
+- name: Ensure baseline packages are installed
+  ansible.builtin.apt:
+    name: "{{ baseline_packages }}"
+    state: present
+    update_cache: true
+  become: true
+
+- name: Ensure unwanted packages are absent
+  ansible.builtin.apt:
+    name: "{{ baseline_remove_packages }}"
+    state: absent
+    purge: true
+  become: true
+
+- name: Ensure locale is present in locale.gen
+  ansible.builtin.lineinfile:
+    path: /etc/locale.gen
+    regexp: '^#?{{ baseline_locale | regex_escape() }} UTF-8'
+    line: '{{ baseline_locale }} UTF-8'
+  become: true
+  notify: Generate locales
+
+- name: Ensure default locale is configured
+  ansible.builtin.copy:
+    dest: /etc/default/locale
+    content: |
+      LANG={{ baseline_locale }}
+      LC_ALL={{ baseline_locale }}
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+
+- name: Ensure MOTD is configured
+  ansible.builtin.copy:
+    dest: /etc/motd
+    content: "{{ baseline_motd_text }}"
+    owner: root
+    group: root
+    mode: "0644"
+  become: true
+  when: baseline_motd_enabled
+
+- name: Ensure sudoers drop-in for baseline admin users
+  ansible.builtin.copy:
+    dest: /etc/sudoers.d/99-ansible-admins
+    content: |
+      {% for user in baseline_sudo_users %}
+      {{ user }} ALL=(ALL:ALL) NOPASSWD: ALL
+      {% endfor %}
+    owner: root
+    group: root
+    mode: "0440"
+    validate: /usr/sbin/visudo -cf %s
+  become: true

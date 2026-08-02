@@ -1,0 +1,32 @@
+---
+baseline_timezone: Europe/Paris
+baseline_locale: en_US.UTF-8
+
+baseline_packages:
+  - curl
+  - vim
+  - git
+  - htop
+  - unzip
+  - ca-certificates
+  - net-tools
+  - sudo
+  - locales
+
+baseline_remove_packages:
+  - telnet
+  - rsh-client
+  - rsh-redone-client
+
+baseline_motd_enabled: true
+baseline_motd_text: |
+  ============================================================
+   Managed by Ansible - AFPA Infra Rebuild
+   Host: {{ inventory_hostname }}
+   Role groups: {{ group_names | join(', ') }}
+  ============================================================
+
+baseline_sudo_admin_group: sudo
+
+baseline_sudo_users:
+  - ben

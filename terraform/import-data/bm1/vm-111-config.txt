@@ -1,0 +1,16 @@
+boot: order=virtio0;ide2;net0
+cores: 2
+cpu: host
+description: Jenkins%0ACI/CD Server
+ide2: local:iso/Debian_12.9.0.iso,media=cdrom,size=3887968K
+memory: 4096
+meta: creation-qemu=9.0.2,ctime=1753451442
+name: Debian12Jenkins
+net0: virtio=BC:24:11:CD:C7:32,bridge=vmbr1,firewall=1
+numa: 0
+ostype: l26
+scsihw: virtio-scsi-single
+smbios1: uuid=9843e371-8fce-49f7-9ff0-d5d34ee4a214
+sockets: 1
+virtio0: local:111/vm-111-disk-0.raw,cache=writeback,iothread=1,size=40G
+vmgenid: d033f0d6-daa7-49ea-85b8-74b0d431b7e3

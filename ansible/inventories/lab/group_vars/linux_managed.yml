@@ -1,0 +1,7 @@
+---
+ansible_become: true
+ansible_become_method: sudo
+
+ssh_admin_users:
+  - name: ben
+    public_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFxCTxfIlqfwC/OktMlJdC5OC1yhdw6++9KmByxjC71F ansible@mgmt-automation"

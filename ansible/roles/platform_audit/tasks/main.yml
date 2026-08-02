@@ -1,0 +1,55 @@
+---
+- name: Check root filesystem usage
+  ansible.builtin.command:
+    argv: "{{ platform_audit_disk_command }}"
+  register: audit_disk
+  changed_when: false
+  failed_when: false
+
+- name: Check memory usage
+  ansible.builtin.command:
+    argv: "{{ platform_audit_memory_command }}"
+  register: audit_memory
+  changed_when: false
+  failed_when: false
+
+- name: Check uptime
+  ansible.builtin.command:
+    argv: "{{ platform_audit_uptime_command }}"
+  register: audit_uptime
+  changed_when: false
+  failed_when: false
+
+- name: Check listening ports
+  ansible.builtin.command:
+    argv: "{{ platform_audit_listening_ports_command }}"
+  register: audit_ports
+  changed_when: false
+  failed_when: false
+  become: true
+
+- name: Check os-release
+  ansible.builtin.stat:
+    path: "{{ platform_audit_os_release_path }}"
+  register: audit_os_release
+
+- name: Read os-release
+  ansible.builtin.command:
+    argv:
+      - cat
+      - "{{ platform_audit_os_release_path }}"
+  register: audit_os_release_content
+  changed_when: false
+  failed_when: false
+  when: audit_os_release.stat.exists
+
+- name: Show platform audit summary
+  ansible.builtin.debug:
+    msg:
+      - "Host: {{ inventory_hostname }}"
+      - "Groups: {{ group_names | join(', ') }}"
+      - "Disk: {{ audit_disk.stdout_lines | default([]) }}"
+      - "Memory: {{ audit_memory.stdout_lines | default([]) }}"
+      - "Uptime: {{ audit_uptime.stdout | default('n/a') }}"
+      - "Listening ports: {{ audit_ports.stdout_lines | default([]) }}"
+      - "os-release present: {{ audit_os_release.stat.exists }}"

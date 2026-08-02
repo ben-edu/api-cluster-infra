@@ -1,0 +1,14 @@
+---
+- name: Manage and inspect Jenkins service
+  hosts: jenkins
+  become: true
+
+  roles:
+    - jenkins_service
+
+- name: Manage and inspect Harbor service
+  hosts: harbor
+  become: true
+
+  roles:
+    - harbor_service

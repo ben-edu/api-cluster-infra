@@ -1,0 +1,166 @@
+---
+- name: Ensure Docker service is enabled and started
+  ansible.builtin.service:
+    name: "{{ harbor_docker_service_name }}"
+    enabled: true
+    state: started
+  become: true
+
+- name: Collect service facts
+  ansible.builtin.service_facts:
+
+- name: Check docker version
+  ansible.builtin.command: docker version
+  register: harbor_docker_version
+  changed_when: false
+  failed_when: false
+
+- name: Check docker compose version
+  ansible.builtin.command: docker compose version
+  register: harbor_compose_version
+  changed_when: false
+  failed_when: false
+
+- name: Collect running containers
+  ansible.builtin.command: docker ps --format '{{"{{.Names}}"}}'
+  register: harbor_running_containers
+  changed_when: false
+  failed_when: false
+
+- name: Check Harbor project root candidates
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ harbor_project_root_candidates }}"
+  register: harbor_project_root_stats
+
+- name: Check Harbor config candidates
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ harbor_config_candidates }}"
+  register: harbor_config_stats
+
+- name: Check Harbor compose candidates
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ harbor_compose_candidates }}"
+  register: harbor_compose_stats
+
+- name: Check Harbor data candidates
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ harbor_data_candidates }}"
+  register: harbor_data_stats
+
+- name: Check Harbor backup script candidates
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ harbor_backup_script_candidates }}"
+  register: harbor_backup_script_stats
+
+- name: Build Harbor project root summary
+  ansible.builtin.set_fact:
+    harbor_project_root_summary: >-
+      {{
+        dict(
+          harbor_project_root_stats.results
+          | map(attribute='item')
+          | zip(
+              harbor_project_root_stats.results
+              | map(attribute='stat.exists')
+            )
+        )
+      }}
+
+- name: Build Harbor config summary
+  ansible.builtin.set_fact:
+    harbor_config_summary: >-
+      {{
+        dict(
+          harbor_config_stats.results
+          | map(attribute='item')
+          | zip(
+              harbor_config_stats.results
+              | map(attribute='stat.exists')
+            )
+        )
+      }}
+
+- name: Build Harbor compose summary
+  ansible.builtin.set_fact:
+    harbor_compose_summary: >-
+      {{
+        dict(
+          harbor_compose_stats.results
+          | map(attribute='item')
+          | zip(
+              harbor_compose_stats.results
+              | map(attribute='stat.exists')
+            )
+        )
+      }}
+
+- name: Build Harbor data summary
+  ansible.builtin.set_fact:
+    harbor_data_summary: >-
+      {{
+        dict(
+          harbor_data_stats.results
+          | map(attribute='item')
+          | zip(
+              harbor_data_stats.results
+              | map(attribute='stat.exists')
+            )
+        )
+      }}
+
+- name: Build Harbor backup script summary
+  ansible.builtin.set_fact:
+    harbor_backup_script_summary: >-
+      {{
+        dict(
+          harbor_backup_script_stats.results
+          | map(attribute='item')
+          | zip(
+              harbor_backup_script_stats.results
+              | map(attribute='stat.exists')
+            )
+        )
+      }}
+
+- name: Initialize Harbor container presence summary
+  ansible.builtin.set_fact:
+    harbor_container_presence_summary: {}
+
+- name: Populate Harbor container presence summary
+  ansible.builtin.set_fact:
+    harbor_container_presence_summary: >-
+      {{
+        harbor_container_presence_summary
+        | combine({
+            item: (item in (harbor_running_containers.stdout_lines | default([])))
+          })
+      }}
+  loop: "{{ harbor_expected_container_names }}"
+
+- name: Show Harbor service summary
+  ansible.builtin.debug:
+    msg:
+      - "Docker service state: {{ ansible_facts.services[harbor_docker_service_name ~ '.service'].state | default('unknown') }}"
+      - "Docker service status: {{ ansible_facts.services[harbor_docker_service_name ~ '.service'].status | default('unknown') }}"
+      - "Docker version rc: {{ harbor_docker_version.rc | default('n/a') }}"
+      - "Docker compose rc: {{ harbor_compose_version.rc | default('n/a') }}"
+      - "Project root candidates: {{ harbor_project_root_summary }}"
+      - "Config candidates: {{ harbor_config_summary }}"
+      - "Compose candidates: {{ harbor_compose_summary }}"
+      - "Data candidates: {{ harbor_data_summary }}"
+      - "Backup script candidates: {{ harbor_backup_script_summary }}"
+      - "Expected container presence: {{ harbor_container_presence_summary }}"
+
+- name: Warn if Harbor backup script was not found
+  ansible.builtin.debug:
+    msg: "WARNING: no Harbor backup script candidate was found on this host."
+  when: >
+    (harbor_backup_script_stats.results
+     | selectattr('stat.exists', 'equalto', true)
+     | list
+     | length) == 0

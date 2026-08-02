@@ -1,0 +1,132 @@
+# ===============================
+# PRIVATE DOCUMENTATION
+# ===============================
+
+docs/private/
+secrets/
+private/
+.private/
+*.secret
+*.key
+*.pem
+*.pfx
+
+# ===============================
+# KUBERNETES SECRETS
+# ===============================
+
+kubernetes/secrets/
+**/admin-kubeconfig.yaml
+**/*.kubeconfig
+kubeconfig
+*.kube
+
+# ===============================
+# TERRAFORM
+# ===============================
+
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+terraform.tfvars
+*.auto.tfvars
+*.tfvars
+# ===============================
+# ANSIBLE
+# ===============================
+
+ansible/inventory
+ansible/group_vars/private
+ansible/host_vars/private
+ansible/inventories/**/group_vars/**/vault.yml
+ansible/inventories/**/host_vars/**/vault.yml
+ansible/collections/
+ansible/vaults/**/vault.yml
+*.vault-password
+.vault-password
+
+# ===============================
+# ENVIRONMENT FILES
+# ===============================
+
+.env
+.env.*
+*.env
+**/.env
+**/.env.*
+!**/.env.example
+
+# ===============================
+# SSH
+# ===============================
+
+id_rsa
+id_rsa.pub
+id_ed25519
+id_ed25519.pub
+*.ssh
+
+# ===============================
+# BACKUP OPERATIONS (LOCAL ONLY)
+# ===============================
+
+operations/backup/scripts/
+operations/backup/logs/
+*.dump
+*.sql.gz
+*.backup
+
+# ===============================
+# OS FILES
+# ===============================
+
+.DS_Store
+Thumbs.db
+
+# ===============================
+# IDE
+# ===============================
+
+.vscode/
+.idea/
+
+# ===============================
+# TEMP FILES
+# ===============================
+
+*.log
+*.tmp
+*.bak
+*.swp
+
+# ===============================
+# Jenkins
+# ===============================
+integrations/jenkins/jenkins.env
+mcp/**/*.env
+mcp/bookstack/bookstack.env
+mcp/opnsense/opnsense.env
+mcp/openproject/openproject.env
+# Local Claude Code state
+.claude/
+
+# Python virtual environments
+.venv/
+**/.venv/
+venv/
+env/
+
+# Python cache / compiled files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local MCP environment files with secrets
+mcp/*/*.env
+mcp/*/*.env.local

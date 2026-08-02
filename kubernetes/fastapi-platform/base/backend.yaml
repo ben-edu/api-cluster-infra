@@ -1,0 +1,152 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+              - matchExpressions:
+                  - key: node-role.kubernetes.io/control-plane
+                    operator: DoesNotExist
+      imagePullSecrets:
+        - name: harbor-regcred
+      containers:
+        - name: backend
+          image: harbor.proxbenovh.cloud/devops-project-harbor/fastapi-backend:65b5fa0
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8000
+          env:
+            - name: ENVIRONMENT
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: ENVIRONMENT
+            - name: PROJECT_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: PROJECT_NAME
+            - name: FRONTEND_HOST
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: FRONTEND_HOST
+            - name: BACKEND_CORS_ORIGINS
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: BACKEND_CORS_ORIGINS
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fastapi-secrets
+                  key: SECRET_KEY
+            - name: FIRST_SUPERUSER
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: FIRST_SUPERUSER
+            - name: FIRST_SUPERUSER_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fastapi-secrets
+                  key: FIRST_SUPERUSER_PASSWORD
+            - name: POSTGRES_SERVER
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: POSTGRES_SERVER
+            - name: POSTGRES_PORT
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: POSTGRES_PORT
+            - name: POSTGRES_DB
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: POSTGRES_DB
+            - name: POSTGRES_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: fastapi-config
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: fastapi-secrets
+                  key: POSTGRES_PASSWORD
+            - name: BOOKSTACK_TOKEN_ID
+              valueFrom:
+                secretKeyRef:
+                  name: fastapi-secrets
+                  key: BOOKSTACK_TOKEN_ID
+            - name: BOOKSTACK_TOKEN_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: fastapi-secrets
+                  key: BOOKSTACK_TOKEN_SECRET
+            - name: BOOKSTACK_URL
+              value: "https://bookstack.soria-academie.fr"
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fastapi-secrets
+                  key: OPENAI_API_KEY
+            - name: OPENAI_MODEL
+              value: "gpt-5"
+            - name: AI_PROVIDER
+              value: "deepseek"
+            - name: DEEPSEEK_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: fastapi-secrets
+                  key: DEEPSEEK_API_KEY
+            - name: DEEPSEEK_MODEL
+              value: "deepseek-chat"
+            - name: OLLAMA_URL
+              value: "https://ollama.proxbenovh.cloud"
+            - name: OLLAMA_MODEL
+              value: "llama3"
+          readinessProbe:
+            httpGet:
+              path: /api/v1/utils/health-check/
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/v1/utils/health-check/
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "768Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - port: 8000
+      targetPort: 8000

@@ -1,0 +1,2 @@
+Name         Type     Status     Total (KiB)      Used (KiB) Available (KiB)        %
+local         dir     active      1869522816       311657600      1557865216   16.67%

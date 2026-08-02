@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fastapi-config
+data:
+  BACKEND_CORS_ORIGINS: '["https://fastapi.soria-academie.fr","https://api-fastapi.soria-academie.fr"]'
+  DOMAIN: soria-academie.fr
+  ENVIRONMENT: production
+  FIRST_SUPERUSER: ben.edu@safeguardsupport.com
+  FRONTEND_HOST: https://fastapi.soria-academie.fr
+  POSTGRES_DB: app
+  POSTGRES_PORT: "5432"
+  POSTGRES_SERVER: postgres
+  POSTGRES_USER: appuser
+  PROJECT_NAME: FastAPI Platform
+  STACK_NAME: fastapi-platform

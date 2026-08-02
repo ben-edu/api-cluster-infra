@@ -1,0 +1,18 @@
+---
+platform_audit_listening_ports_command:
+  - ss
+  - -tulpn
+
+platform_audit_disk_command:
+  - df
+  - -h
+  - /
+
+platform_audit_memory_command:
+  - free
+  - -m
+
+platform_audit_uptime_command:
+  - uptime
+
+platform_audit_os_release_path: /etc/os-release

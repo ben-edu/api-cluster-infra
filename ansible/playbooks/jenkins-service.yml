@@ -1,0 +1,7 @@
+---
+- name: Manage and inspect Jenkins service
+  hosts: jenkins
+  become: true
+
+  roles:
+    - jenkins_service

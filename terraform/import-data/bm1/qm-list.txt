@@ -1,0 +1,12 @@
+      VMID NAME                 STATUS     MEM(MB)    BOOTDISK(GB) PID
+       101 Debian12.9           running    4096              50.00 170175
+       103 Win11                stopped    4096             100.16 0
+       104 Opensense            running    2048              12.00 1847788
+       105 TrueNAS              stopped    4096              64.00 0
+       106 UbuTraccar           stopped    4096              50.00 0
+       109 Debian12             running    4096              70.00 4120465
+       110 Debian12WebHost      running    4096             100.00 654590
+       111 Debian12Jenkins      running    4096              40.00 2179275
+       112 DebianReserve        running    4096              50.00 893608
+       113 DebianRestos         stopped    4096              40.00 0
+       114 DebMaster-01         running    4096              50.00 1478079

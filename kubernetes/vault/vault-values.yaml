@@ -1,0 +1,36 @@
+global:
+  enabled: true
+
+server:
+  enabled: true
+
+  # Standalone mode for baseline deployment
+  standalone:
+    enabled: true
+
+  # Persistent storage for Vault data
+  dataStorage:
+    enabled: true
+    size: 5Gi
+    storageClass: local-path
+
+  # Internal service
+  service:
+    enabled: true
+    type: ClusterIP
+
+  # Ingress exposure
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    pathType: Prefix
+    activeService: true
+    hosts:
+      - host: vault.soria-academie.fr
+        paths:
+          - /
+    annotations: {}
+
+ui:
+  enabled: true
+  serviceType: ClusterIP

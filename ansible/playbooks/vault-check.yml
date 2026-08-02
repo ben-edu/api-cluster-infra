@@ -1,0 +1,38 @@
+---
+- name: Validate encrypted Ansible Vault variables safely
+  hosts: localhost
+  gather_facts: false
+
+  vars_files:
+    - ../vaults/lab/vault.yml
+
+  tasks:
+    - name: Check Vault variable structure without printing secrets
+      ansible.builtin.assert:
+        that:
+          - vault_proxmox_api_tokens is defined
+          - vault_proxmox_api_tokens is mapping
+
+          - vault_proxmox_api_tokens.get('bm1', {}) is mapping
+          - vault_proxmox_api_tokens.get('bm2', {}) is mapping
+
+          - vault_proxmox_api_tokens.get('bm1', {}).get('token_id', '') | length > 0
+          - vault_proxmox_api_tokens.get('bm1', {}).get('token_secret', '') | length > 0
+
+          - vault_proxmox_api_tokens.get('bm2', {}).get('token_id', '') | length > 0
+          - vault_proxmox_api_tokens.get('bm2', {}).get('token_secret', '') | length > 0
+
+          - vault_jenkins_admin_token is defined
+          - vault_jenkins_admin_token | length > 0
+
+          - vault_harbor_admin_password is defined
+          - vault_harbor_admin_password | length > 0
+
+          - "'CHANGE_ME' not in vault_proxmox_api_tokens.get('bm1', {}).get('token_id', '')"
+          - "'CHANGE_ME' not in vault_proxmox_api_tokens.get('bm1', {}).get('token_secret', '')"
+          - "'CHANGE_ME' not in vault_proxmox_api_tokens.get('bm2', {}).get('token_id', '')"
+          - "'CHANGE_ME' not in vault_proxmox_api_tokens.get('bm2', {}).get('token_secret', '')"
+          - "'CHANGE_ME' not in vault_jenkins_admin_token"
+          - "'CHANGE_ME' not in vault_harbor_admin_password"
+        success_msg: "Vault is encrypted, readable, structured correctly, and contains non-placeholder values."
+        fail_msg: "Vault validation failed. A variable is missing, empty, or still contains CHANGE_ME."

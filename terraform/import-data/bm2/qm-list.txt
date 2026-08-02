@@ -1,0 +1,13 @@
+      VMID NAME                 STATUS     MEM(MB)    BOOTDISK(GB) PID
+       100 Opensense            running    3072              12.00 4182185
+       101 Debian12GUI          running    4096              30.00 10682
+       102 Win-server-22-DC2    stopped    8192              80.00 0
+       103 WinServer22          stopped    8192              50.00 0
+       104 Win11                stopped    4096              50.00 0
+       105 dns-01               running    1024              30.00 2814826
+       106 k3s-master-01        running    4096              70.00 3123091
+       107 k3s-worker-01        running    4096              40.00 3123203
+       108 k3s-worker-02        running    4096              40.00 3123295
+       109 mgmt-automation-01   running    4096              50.00 1989229
+       110 Debian-Clean         stopped    4096              50.00 0
+      9000 debian12-cloud       stopped    1024               3.00 0

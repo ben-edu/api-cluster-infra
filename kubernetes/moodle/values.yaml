@@ -1,0 +1,75 @@
+global:
+  storageClass: local-path
+
+image:
+  registry: docker.io
+  repository: bitnamilegacy/moodle
+  tag: 5.0.2-debian-12-r1
+  pullPolicy: IfNotPresent
+
+moodleUsername: admin
+moodlePassword: ChangeMe-After-Install-2026
+moodleEmail: admin@soria-academie.fr
+moodleSiteName: SORIA Académie
+
+extraEnvVars:
+  - name: MOODLE_REVERSEPROXY
+    value: "yes"
+  - name: MOODLE_SSLPROXY
+    value: "yes"
+
+updateStrategy:
+  type: Recreate
+
+service:
+  type: ClusterIP
+
+ingress:
+  enabled: true
+  ingressClassName: traefik
+  hostname: moodle.soria-academie.fr
+  path: /
+  tls: true
+
+persistence:
+  enabled: true
+  storageClass: local-path
+  size: 10Gi
+
+mariadb:
+  enabled: true
+
+  image:
+    registry: docker.io
+    repository: bitnamilegacy/mariadb
+    tag: 12.0.2-debian-12-r0
+    pullPolicy: IfNotPresent
+
+  architecture: standalone
+
+  auth:
+    rootPassword: ChangeMe-MariaDB-Root-2026
+    database: bitnami_moodle
+    username: bn_moodle
+    password: ChangeMe-MariaDB-User-2026
+
+  primary:
+    persistence:
+      enabled: true
+      storageClass: local-path
+      size: 8Gi
+
+    nodeSelector:
+      workload/moodle: "true"
+
+resources:
+  requests:
+    cpu: 250m
+    memory: 768Mi
+
+  limits:
+    cpu: 1000m
+    memory: 1536Mi
+
+nodeSelector:
+  workload/moodle: "true"

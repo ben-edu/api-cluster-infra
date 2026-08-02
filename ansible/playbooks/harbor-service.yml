@@ -1,0 +1,7 @@
+---
+- name: Manage and inspect Harbor service
+  hosts: harbor
+  become: true
+
+  roles:
+    - harbor_service

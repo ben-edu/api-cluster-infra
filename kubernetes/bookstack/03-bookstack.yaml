@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bookstack
+  namespace: bookstack
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: bookstack
+  template:
+    metadata:
+      labels:
+        app: bookstack
+    spec:
+      containers:
+      - name: bookstack
+        image: lscr.io/linuxserver/bookstack:latest
+        env:
+        - name: APP_URL
+          value: "https://bookstack.soria-academie.fr"
+        - name: APP_KEY
+          value: "base64:VkPmSDiORV7KMIa1kEkMocaPLmMYswtd3CSBUtsS8Ig="
+        - name: DB_HOST
+          value: "mariadb"
+        - name: DB_PORT
+          value: "3306"
+        - name: DB_DATABASE
+          value: "bookstack"
+        - name: DB_USERNAME
+          value: "bookstack"
+        - name: DB_PASSWORD
+          value: "bookstackpass123"
+        - name: PUID
+          value: "1000"
+        - name: PGID
+          value: "1000"
+        - name: TZ
+          value: "Europe/Paris"
+        ports:
+        - containerPort: 80
+        volumeMounts:
+        - name: bookstack-storage
+          mountPath: /config
+      volumes:
+      - name: bookstack-storage
+        persistentVolumeClaim:
+          claimName: bookstack-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bookstack
+  namespace: bookstack
+spec:
+  selector:
+    app: bookstack
+  ports:
+  - port: 80
+    targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bookstack
+  namespace: bookstack
+spec:
+  ingressClassName: traefik
+  rules:
+  - host: bookstack.soria-academie.fr
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: bookstack
+            port:
+              number: 80

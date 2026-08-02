@@ -1,0 +1,7 @@
+---
+- name: Run platform audit on managed hosts
+  hosts: linux_managed:bastion_managed
+  become: true
+
+  roles:
+    - platform_audit

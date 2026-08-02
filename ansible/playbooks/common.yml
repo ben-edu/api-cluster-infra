@@ -1,0 +1,7 @@
+---
+- name: Apply common baseline
+  hosts: linux_managed
+  become: true
+
+  roles:
+    - common

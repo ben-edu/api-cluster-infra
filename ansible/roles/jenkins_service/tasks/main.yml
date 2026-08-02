@@ -1,0 +1,122 @@
+---
+- name: Ensure Jenkins service is enabled and started
+  ansible.builtin.service:
+    name: "{{ jenkins_service_name }}"
+    enabled: "{{ jenkins_service_enabled }}"
+    state: "{{ jenkins_service_state }}"
+  become: true
+
+- name: Collect Jenkins service facts
+  ansible.builtin.service_facts:
+
+- name: Check Java version
+  ansible.builtin.command: java -version
+  register: jenkins_java_version
+  changed_when: false
+  failed_when: false
+
+- name: Check Jenkins package version
+  ansible.builtin.command: dpkg -s jenkins
+  register: jenkins_package_status
+  changed_when: false
+  failed_when: false
+
+- name: Check Jenkins HTTP health endpoint
+  ansible.builtin.uri:
+    url: "{{ jenkins_healthcheck_url }}"
+    method: GET
+    status_code: 200,403
+    return_content: false
+  register: jenkins_healthcheck
+  changed_when: false
+  failed_when: false
+
+- name: Check expected Jenkins paths
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ jenkins_expected_paths }}"
+  register: jenkins_expected_path_stats
+
+- name: Check backup candidate paths
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ jenkins_backup_candidate_paths }}"
+  register: jenkins_backup_candidate_stats
+
+- name: Check backup script candidate paths
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop: "{{ jenkins_backup_script_candidates }}"
+  register: jenkins_backup_script_stats
+
+- name: Build Jenkins expected path summary
+  ansible.builtin.set_fact:
+    jenkins_expected_path_summary: >-
+      {{
+        dict(
+          jenkins_expected_path_stats.results
+          | map(attribute='item')
+          | zip(
+              jenkins_expected_path_stats.results
+              | map(attribute='stat.exists')
+            )
+        )
+      }}
+
+- name: Build Jenkins backup path summary
+  ansible.builtin.set_fact:
+    jenkins_backup_path_summary: >-
+      {{
+        dict(
+          jenkins_backup_candidate_stats.results
+          | map(attribute='item')
+          | zip(
+              jenkins_backup_candidate_stats.results
+              | map(attribute='stat.exists')
+            )
+        )
+      }}
+
+- name: Build Jenkins backup script summary
+  ansible.builtin.set_fact:
+    jenkins_backup_script_summary: >-
+      {{
+        dict(
+          jenkins_backup_script_stats.results
+          | map(attribute='item')
+          | zip(
+              jenkins_backup_script_stats.results
+              | map(attribute='stat.exists')
+            )
+        )
+      }}
+
+- name: Show Jenkins service summary
+  ansible.builtin.debug:
+    msg:
+      - "Service state: {{ ansible_facts.services[jenkins_service_name ~ '.service'].state | default('unknown') }}"
+      - "Service status: {{ ansible_facts.services[jenkins_service_name ~ '.service'].status | default('unknown') }}"
+      - "Healthcheck status: {{ jenkins_healthcheck.status | default('unreachable') }}"
+      - "Expected paths: {{ jenkins_expected_path_summary }}"
+      - "Backup candidate paths: {{ jenkins_backup_path_summary }}"
+      - "Backup script candidates: {{ jenkins_backup_script_summary }}"
+      - "Java command rc: {{ jenkins_java_version.rc | default('n/a') }}"
+      - "Jenkins package check rc: {{ jenkins_package_status.rc | default('n/a') }}"
+
+- name: Warn if Jenkins backup script was not found
+  ansible.builtin.debug:
+    msg: "WARNING: no Jenkins backup script candidate was found on this host."
+  when: >
+    (jenkins_backup_script_stats.results
+     | selectattr('stat.exists', 'equalto', true)
+     | list
+     | length) == 0
+
+- name: Warn if critical Jenkins backup paths are missing
+  ansible.builtin.debug:
+    msg: "WARNING: one or more critical Jenkins backup candidate paths are missing."
+  when: >
+    (jenkins_backup_candidate_stats.results
+     | selectattr('stat.exists', 'equalto', false)
+     | list
+     | length) > 0
