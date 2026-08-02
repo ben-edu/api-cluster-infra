@@ -9,6 +9,6 @@ resources:
 
 images:
   - name: harbor.proxbenovh.cloud/devops-project-harbor/fastapi-backend
-    newTag: 5b8ae40
+    newTag: e97907f
   - name: harbor.proxbenovh.cloud/devops-project-harbor/fastapi-frontend
-    newTag: 5b8ae40
+    newTag: e97907f
