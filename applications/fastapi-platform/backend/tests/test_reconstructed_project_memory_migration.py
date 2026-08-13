@@ -1,5 +1,6 @@
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
@@ -12,7 +13,7 @@ MIGRATION_PATH = (
 )
 
 
-def load_migration():
+def load_migration() -> ModuleType:
     spec = spec_from_file_location("reconstructed_project_memory_migration", MIGRATION_PATH)
     assert spec is not None
     assert spec.loader is not None
@@ -26,7 +27,7 @@ class RecordingOp:
         self.tables: list[str] = []
         self.indexes: list[tuple[str, str, tuple[str, ...], bool]] = []
 
-    def create_table(self, name: str, *args, **kwargs) -> None:
+    def create_table(self, name: str, *_args: object, **_kwargs: object) -> None:
         self.tables.append(name)
 
     def create_index(
