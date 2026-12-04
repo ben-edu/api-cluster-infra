@@ -9,9 +9,9 @@ resources:
 
 images:
   - name: harbor.proxbenovh.cloud/devops-project-harbor/fastapi-backend
-    newTag: 046bb74
+    newTag: 040dfb7
   - name: harbor.proxbenovh.cloud/devops-project-harbor/fastapi-frontend
-    newTag: 046bb74
+    newTag: 040dfb7
 
 patches:
   - path: configmap-patch.yaml
