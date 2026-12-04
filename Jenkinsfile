@@ -11,7 +11,7 @@ pipeline {
         PROJECT = "devops-project-harbor"
         BACKEND_IMAGE = "${REGISTRY}/${PROJECT}/fastapi-backend"
         FRONTEND_IMAGE = "${REGISTRY}/${PROJECT}/fastapi-frontend"
-        KUBECONFIG = "/var/lib/jenkins/.kube/config-afpa-k3s"
+
         RENDERED_MANIFEST = "/tmp/fastapi-rendered-${BUILD_NUMBER}.yaml"
     }
 
@@ -119,21 +119,17 @@ pipeline {
                     echo "=== kubectl path ==="
                     which kubectl
 
-                    echo "=== kubeconfig path ==="
-                    echo "${KUBECONFIG}"
-                    test -f "${KUBECONFIG}"
 
                     echo "=== kubectl client version ==="
                     kubectl version --client
 
                     if [ "${DEPLOY_ENABLED}" = "true" ]; then
-                      echo "=== Kubernetes namespace access check ==="
-                      kubectl get pods -n "${K8S_NAMESPACE}" >/dev/null
+
 
                       echo "=== overlay render check ==="
                       kubectl kustomize "${KUSTOMIZE_OVERLAY}" >/dev/null
                     else
-                      echo "No deployment planned for branch ${BRANCH_NAME}"
+                      echo "No GitOps manifest publication planned for branch ${BRANCH_NAME}"
                     fi
                 '''
             }
@@ -229,65 +225,7 @@ pipeline {
             }
         }
 
-        stage('Apply manifests') {
-            when {
-                expression { env.SKIP_PIPELINE != 'true' && env.DEPLOY_ENABLED == 'true' }
-            }
-            steps {
-                sh '''
-                    kubectl apply --validate=false -k "${KUSTOMIZE_OVERLAY}"
-                '''
-            }
-        }
-
-        stage('Wait for rollout') {
-            when {
-                expression { env.SKIP_PIPELINE != 'true' && env.DEPLOY_ENABLED == 'true' }
-            }
-            steps {
-                sh '''
-                    kubectl rollout status deployment/backend -n "${K8S_NAMESPACE}"
-                    kubectl rollout status deployment/frontend -n "${K8S_NAMESPACE}"
-                '''
-            }
-        }
-
-        stage('Validate live deployed images') {
-            when {
-                expression { env.SKIP_PIPELINE != 'true' && env.DEPLOY_ENABLED == 'true' }
-            }
-            steps {
-                sh '''
-                    echo "=== live backend image ==="
-                    kubectl get deployment/backend -n "${K8S_NAMESPACE}" -o jsonpath='{.spec.template.spec.containers[0].image}'
-                    echo
-
-                    echo "=== live frontend image ==="
-                    kubectl get deployment/frontend -n "${K8S_NAMESPACE}" -o jsonpath='{.spec.template.spec.containers[0].image}'
-                    echo
-
-                    test "$(kubectl get deployment/backend -n "${K8S_NAMESPACE}" -o jsonpath='{.spec.template.spec.containers[0].image}')" = "${BACKEND_IMAGE}:${GIT_SHA}"
-                    test "$(kubectl get deployment/frontend -n "${K8S_NAMESPACE}" -o jsonpath='{.spec.template.spec.containers[0].image}')" = "${FRONTEND_IMAGE}:${GIT_SHA}"
-                '''
-            }
-        }
-
-        stage('Post-deploy endpoint validation') {
-            when {
-                expression { env.SKIP_PIPELINE != 'true' && env.DEPLOY_ENABLED == 'true' }
-            }
-            steps {
-                sh '''
-                    echo "=== frontend endpoint validation ==="
-                    curl -f -I --retry 5 --retry-delay 5 --retry-connrefused "${FRONTEND_URL}"
-
-                    echo "=== backend health-check validation ==="
-                    test "$(curl -fsS --retry 5 --retry-delay 5 --retry-connrefused "${BACKEND_HEALTH_URL}")" = "true"
-                '''
-            }
-        }
-
-        stage('Sync deployed tag back to Git') {
+        stage('Publish desired image tags to Git') {
             when {
                 expression { env.SKIP_PIPELINE != 'true' && env.DEPLOY_ENABLED == 'true' }
             }
@@ -321,7 +259,12 @@ ASKPASS
                         chmod 700 "$GIT_ASKPASS"
                         export GIT_TERMINAL_PROMPT=0
                         git remote set-url origin https://github.com/ben-edu/api-cluster-infra.git
+                        BUILD_COMMIT="$(git rev-parse HEAD)"
                         git fetch origin "${BRANCH_NAME}"
+                        if [ "$(git rev-parse FETCH_HEAD)" != "$BUILD_COMMIT" ]; then
+                          echo "Branch advanced during build; newer pipeline must publish its own images."
+                          exit 1
+                        fi
                         git checkout -B "${BRANCH_NAME}" "origin/${BRANCH_NAME}"
 
                         sed -i "s|newTag: .*|newTag: ${GIT_SHA}|g" "${KUSTOMIZE_OVERLAY}/kustomization.yaml"
@@ -350,7 +293,7 @@ ASKPASS
                     echo "Frontend image pushed: ${FRONTEND_IMAGE}:${GIT_SHA}"
 
                     if (env.DEPLOY_ENABLED == 'true') {
-                        echo "Deployment applied successfully to ${env.DEPLOY_ENV} (${env.K8S_NAMESPACE}) with immutable SHA tag ${env.GIT_SHA} and successful endpoint validation."
+                        echo "Desired image tags published to Git for ${env.DEPLOY_ENV} (${env.K8S_NAMESPACE}); Argo CD owns deployment. Runtime health not verified by Jenkins."
                     } else {
                         echo "Build succeeded. No deployment performed for branch ${env.BRANCH_NAME}."
                     }
