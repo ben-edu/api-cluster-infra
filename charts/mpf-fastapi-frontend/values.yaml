@@ -1,0 +1,8 @@
+replicaCount: 1
+image:
+  repository: harbor.proxbenovh.cloud/devops-project-harbor/fastapi-frontend
+  tag: "040dfb7"
+  pullPolicy: IfNotPresent
+imagePullSecret: harbor-regcred
+service:
+  port: 80

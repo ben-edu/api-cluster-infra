@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mpf-fastapi-frontend
+description: Frontend FastAPI — exercice Helm
+type: application
+version: 0.1.0
+appVersion: "040dfb7"
