@@ -293,7 +293,7 @@ pipeline {
             }
             steps {
                 withCredentials([usernamePassword(
-                    credentialsId: 'github-afpa-multibranch',
+                    credentialsId: 'github-ben-edu-fgpat',
                     usernameVariable: 'GIT_USERNAME',
                     passwordVariable: 'GIT_PASSWORD'
                 )]) {
@@ -308,7 +308,19 @@ pipeline {
                         git branch --show-current || true
 
                         echo "=== checkout real branch from detached HEAD ==="
-                        git remote set-url origin "https://${GIT_USERNAME}:${GIT_PASSWORD}@github.com/AFPA-Montpellier/afpa-infra-rebuild.git"
+                        set +x
+                        export GIT_ASKPASS="$(mktemp)"
+                        trap 'rm -f "$GIT_ASKPASS"' EXIT
+                        cat > "$GIT_ASKPASS" <<'ASKPASS'
+#!/bin/sh
+case "$1" in
+  *Username*) echo "$GIT_USERNAME" ;;
+  *Password*) echo "$GIT_PASSWORD" ;;
+esac
+ASKPASS
+                        chmod 700 "$GIT_ASKPASS"
+                        export GIT_TERMINAL_PROMPT=0
+                        git remote set-url origin https://github.com/ben-edu/api-cluster-infra.git
                         git fetch origin "${BRANCH_NAME}"
                         git checkout -B "${BRANCH_NAME}" "origin/${BRANCH_NAME}"
 
