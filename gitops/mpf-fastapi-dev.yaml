@@ -1,0 +1,14 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fastapi-dev
+  namespace: argocd
+spec:
+  project: mpf-fastapi
+  source:
+    repoURL: https://github.com/ben-edu/api-cluster-infra.git
+    targetRevision: dev
+    path: kubernetes/fastapi-platform/overlays/dev
+  destination:
+    name: k3s-principal
+    namespace: fastapi-platform-dev
